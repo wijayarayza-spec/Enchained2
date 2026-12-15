@@ -1,0 +1,46 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "elementalchains:font/hud_icons.png",
+      "ascent": -41,
+      "height": 16,
+      "chars": [
+        "\ue000\ue001\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009\ue00a",
+        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "elementalchains:font/hud_digits.png",
+      "ascent": -49,
+      "height": 8,
+      "chars": [
+        "\ue080\ue081\ue082\ue083\ue084\ue085\ue086\ue087\ue088\ue089"
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "\ue100": 1,
+        "\ue110": -1,
+        "\ue101": 2,
+        "\ue111": -2,
+        "\ue102": 4,
+        "\ue112": -4,
+        "\ue103": 8,
+        "\ue113": -8,
+        "\ue104": 16,
+        "\ue114": -16,
+        "\ue105": 32,
+        "\ue115": -32,
+        "\ue106": 64,
+        "\ue116": -64,
+        "\ue107": 128,
+        "\ue117": -128,
+        "\ue108": 256,
+        "\ue118": -256
+      }
+    }
+  ]
+}
