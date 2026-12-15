@@ -1,0 +1,347 @@
+# ======================================================================
+#  Elemental Chains - configuration
+#  Messages use MiniMessage format: https://docs.advntr.dev/minimessage/
+#  Reload with /chains reload (no restart required).
+#  Sounds are "namespaced.key volume pitch" - any vanilla or resource pack sound.
+# ======================================================================
+
+settings:
+  # Base item of the chain items. The resource pack replaces its model (item_model component),
+  # so players WITHOUT the pack just see this item. Never use CHAIN / IRON_CHAIN.
+  base-material: LEAD
+  # Base items of the three special items (re-modelled by the pack).
+  remover-material: ECHO_SHARD
+  evolve-material: NETHER_STAR
+  book-material: BOOK
+  # Item-display models are rendered flipped 180 degrees about Y; keep true unless drill/streak look reversed.
+  display-model-flip: true
+  # /chains give hands out a chain token (right-click to bind) when the player can't be bound right now.
+  give-item: true
+  # /chains give binds the chain immediately if the player has no bound chain yet.
+  auto-equip-first-chain: true
+  # true = every player owns all five chains (they still bind only ONE, permanently).
+  free-for-all: false
+  # Abilities (bolt, shark, streak) may affect non-player mobs.
+  affect-mobs: true
+  affect-creative-players: false
+  # If false, players on the same scoreboard team (with friendly fire OFF) are never targeted.
+  team-friendly-fire: false
+  # Drop unbound chain tokens on death. The bound chain itself NEVER drops (re-issued on respawn).
+  drop-chain-items-on-death: false
+  passive-check-interval-ticks: 40
+  autosave-minutes: 5
+  debug: false
+
+soul:
+  # Binding is permanent, so choosing a chain in /chains needs a second click within N seconds (0 = off).
+  bind-confirm-seconds: 5
+  # Using a Chain Remove also forgets that you owned the chain (you must obtain it again).
+  remove-also-revokes-ownership: true
+
+hud:
+  enabled: true
+  update-ticks: 4
+  # Distance (GUI pixels) from the screen centre to the RIGHT edge of the icon block. The hotbar edge is 91.
+  offset-px: 100
+
+evolution:
+  duration-ticks: 70
+  start-sounds:
+    - "block.beacon.activate 1.0 1.5"
+    - "entity.evoker.prepare_summoning 1.0 1.0"
+  climax-sounds:
+    - "entity.player.levelup 1.0 0.8"
+    - "ui.toast.challenge_complete 1.0 1.0"
+    - "entity.generic.explode 1.2 0.7"
+    - "entity.ender_dragon.growl 0.4 1.6"
+    - "block.end_portal.spawn 0.4 1.4"
+
+book:
+  open-sounds:
+    - "item.book.page_turn 1.0 0.9"
+    - "block.enchantment_table.use 1.0 1.2"
+  reveal-sounds:
+    - "ui.toast.challenge_complete 1.0 1.2"
+    - "entity.player.levelup 1.0 1.2"
+    - "block.amethyst_block.chime 1.0 1.0"
+
+particles:
+  enabled: true
+  multiplier: 1.0
+  ambient-interval-ticks: 10
+
+# Optionally push the resource pack to players when they join.
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "<aqua>Elemental Chains</aqua> <gray>custom chain models"
+
+chains:
+  lightning:
+    enabled: true
+    ambient-particles: true
+    streak:
+      hits-required: 5          # consecutive successful melee hits on the SAME target
+      damage: 4.0               # HP (4 = 2 hearts), exact
+      timeout-seconds: 4.0      # streak is lost if you stop hitting for this long (0 = never)
+      show-actionbar: false     # show "Lightning Streak 3/5" (replaces the cooldown HUD while fighting)
+    bolt:                       # F with an empty offhand
+      cooldown-seconds: 65
+      damage: 6.0               # HP (3 hearts), exact
+      paralyze-seconds: 3.0
+      speed: 1.3                # blocks per tick
+      max-range: 40.0
+      hit-radius: 0.45
+      cancel-swap-on-cooldown: true
+      cast-sounds:
+        - "entity.lightning_bolt.impact 0.6 1.8"
+        - "entity.breeze.shoot 1.0 1.4"
+      sounds:
+        - "entity.lightning_bolt.thunder 1.0 1.0"
+        - "entity.lightning_bolt.impact 1.0 1.2"
+    sounds:                     # streak lightning
+      - "entity.lightning_bolt.thunder 1.0 1.0"
+      - "entity.lightning_bolt.impact 1.0 1.2"
+    tier2:
+      speed-amplifier: 1        # Lightning Speed = Speed II
+      dash:                     # right-click, empty offhand
+        cooldown-seconds: 20
+        distance: 8.0
+        ticks: 4                # the dash is spread over this many ticks (smoothness)
+        max-drop: 5             # won't land where the ground is further down than this
+        sounds:
+          - "entity.enderman.teleport 1.0 1.6"
+          - "entity.lightning_bolt.impact 0.7 1.8"
+
+  fire:
+    enabled: true
+    fire-resistance-amplifier: 0
+    ambient-particles: true
+    circle:                     # F with an empty offhand
+      cooldown-seconds: 60
+      duration-seconds: 30
+      radius: 4.0
+      heal-amount: 1.0          # HP per pulse (owner ONLY)
+      heal-interval-ticks: 20
+      boundary-spacing: 0.5
+      cancel-swap-on-cooldown: true
+      core:
+        use-model: true         # invisible Magma Cube + custom "Fire Core" model from the pack
+        size: 2                 # Magma Cube size
+        health: 40.0
+        owner-can-damage: false # the owner cannot destroy their own core
+    sounds:
+      - "item.firecharge.use 1.0 0.8"
+      - "block.fire.ambient 1.0 1.0"
+    tier2:
+      basalt-walker:
+        radius: 2
+        restore-seconds: 4.0
+        max-tiles-per-player: 300
+      fireball:                 # right-click twice (summon, then launch)
+        cooldown-seconds: 120   # starts when the fireball is launched
+        damage: 7.0             # HP (3.5 hearts), exact
+        explosion-radius: 4.0   # about a Creeper explosion; NEVER breaks blocks
+        knockback: 0.5
+        scale: 1.8
+        speed: 1.1
+        max-range: 60.0
+        timeout-seconds: 30     # a summoned fireball that is not launched disappears
+        min-launch-delay-ticks: 10
+        summon-sounds:
+          - "item.firecharge.use 1.0 0.6"
+          - "entity.blaze.shoot 1.0 0.7"
+        launch-sounds:
+          - "entity.ghast.shoot 1.0 1.0"
+        explosion-sounds:
+          - "entity.generic.explode 1.5 0.8"
+          - "entity.blaze.hurt 1.0 0.6"
+
+  water:
+    enabled: true
+    ambient-particles: true
+    shark:                      # F with an empty offhand
+      cooldown-seconds: 60
+      damage: 6.0               # HP (3 hearts) in the single bite
+      search-radius: 16.0
+      target-passive-mobs: false  # false = players + hostile mobs only
+      scale: 2.4
+      start-distance: 5.0
+      lunge-ticks: 9
+      model-yaw-offset-degrees: 180   # change to 0 if the shark swims backwards
+      cancel-swap-on-cooldown: true
+      summon-sounds:
+        - "entity.dolphin.splash 1.0 0.7"
+        - "entity.player.splash.high_speed 1.0 0.8"
+      attack-sounds:
+        - "entity.dolphin.attack 1.2 0.6"
+        - "entity.player.attack.crit 1.0 0.7"
+    tier2:
+      dolphins-grace-amplifier: 0
+      bite:                     # right-click, empty offhand
+        cooldown-seconds: 30    # (not specified in the design - adjust freely)
+        range: 10.0             # last-hit target must be this close
+        memory-seconds: 30      # how long "last hit target" is remembered (0 = forever)
+        damage: 7.0             # HP (3.5 hearts), exact
+        slowness-seconds: 6
+        slowness-amplifier: 1   # Slowness II
+        heal: 3.0               # HP (1.5 hearts) - owner only
+        scale: 3.0
+        summon-sounds:
+          - "entity.dolphin.splash 1.0 0.6"
+          - "entity.generic.splash 1.0 0.7"
+        attack-sounds:
+          - "entity.dolphin.attack 1.2 0.5"
+          - "entity.player.attack.crit 1.0 0.6"
+    bleeding:
+      duration-seconds: 8
+      total-damage: 6.0         # HP over the whole duration (3 hearts)
+      block-all-healing: true   # regen, golden apples, potions, stew, other plugins
+
+  air:
+    enabled: true
+    ambient-particles: true
+    double-jump:
+      enabled: true
+      vertical-strength: 0.85
+      forward-strength: 0.35
+      sounds:
+        - "entity.bat.takeoff 0.7 1.4"
+    tier2:
+      triple-jump:
+        third-vertical-strength: 1.1
+        sounds:
+          - "entity.breeze.wind_burst 1.0 1.3"
+          - "entity.bat.takeoff 0.8 1.8"
+      nimbus:                   # right-click, empty offhand (needs a 1.21.6+ server: it rides a Happy Ghast)
+        cooldown-seconds: 45
+        speed-multiplier: 2.0   # x a normal Happy Ghast
+        scale: 0.6              # hitbox scale of the underlying Happy Ghast
+        display-scale: 3.6
+        use-model: true
+        despawn-seconds: 10     # with nobody riding
+        contact-radius: 2.4
+        cloudy-seconds: 5       # Levitation + Nausea
+        sounds:
+          - "entity.breeze.idle_air 1.0 1.2"
+          - "block.amethyst_block.chime 1.0 1.6"
+    burst:
+      cooldown-seconds: 60
+      radius: 8.0
+      push-strength: 1.8
+      push-vertical: 0.5
+      slowness-seconds: 3
+      slowness-amplifier: 1
+      cancel-swap-on-cooldown: true
+      sounds:
+        - "entity.wind_charge.wind_burst 1.5 0.9"
+        - "entity.generic.explode 0.6 1.6"
+
+  earth:
+    enabled: true
+    ambient-particles: true
+    haste-amplifier: 0
+    tier2:
+      last-stand-hp: 7.0        # Resistance I below this health (3.5 hearts)
+      drill:                    # right-click and HOLD, release to fire (cooldown not specified - adjust)
+        cooldown-seconds: 30
+        damage-per-second: 2.0  # 1s = 1 heart, 2s = 2 hearts, 3s = 3 hearts
+        max-charge-seconds: 3.0
+        release-grace-ticks: 7  # gap in right-click events that counts as "released"
+        speed: 1.2
+        max-range: 30.0
+        hit-radius: 1.0
+        model-flip: true
+        charge-sounds:
+          - "block.grindstone.use 1.0 0.7"
+        launch-sounds:
+          - "entity.iron_golem.attack 1.2 0.6"
+          - "block.deepslate.break 1.2 0.6"
+        hit-sounds:
+          - "block.stone.break 1.2 0.6"
+        impact-sounds:
+          - "block.deepslate.break 1.5 0.5"
+          - "entity.generic.explode 0.8 0.6"
+    tremor:
+      cooldown-seconds: 65
+      radius: 10.0
+      stun-seconds: 3.0
+      shake-intensity: 3.0
+      shake-hurt-animation: true
+      cancel-swap-on-cooldown: true
+      sounds:
+        - "entity.generic.explode 1.5 0.5"
+        - "block.deepslate.break 1.5 0.5"
+        - "entity.ravager.step 1.5 0.5"
+
+messages:
+  item-used: "<red>That item has already been used."
+  item-given: "<green>Gave a <white>{item}</white> to <white>{player}</white>."
+  item-received: "<green>You received a <white>{item}</white>."
+  evolve-none: "<red>You need a bound chain to evolve. Nothing was used."
+  evolve-already: "<red>Your chain is already Tier II. Nothing was used."
+  evolved: "<gold>Your {chain}<gold> evolved to <gradient:#FFD24A:#FF8A00><bold>Tier II</bold></gradient><gold>!"
+  evolve-title: "<gradient:#FFD24A:#FF8A00><bold>SOUL EVOLVED!</bold></gradient>"
+  evolve-subtitle: "<yellow><bold>TIER II UNLOCKED</bold>"
+  book-bound: "<red>Your soul is already bound to a chain. The book was not used."
+  book-none-enabled: "<red>No chains are enabled, so the book can't open."
+  book-title: "{chain}"
+  book-subtitle: "<gray>Your soul is bound"
+  book-received: "<light_purple>The book reveals the {chain}<light_purple>!"
+  bite-no-target: "<red>No valid last-hit target within range."
+  dash-blocked: "<red>No safe room to dash."
+  nimbus-active: "<yellow>Your Nimbus is still active."
+  nimbus-unsupported: "<red>The Nimbus needs a Minecraft 1.21.6+ server (Happy Ghast)."
+  fireball-summoned: "<gold>Fireball summoned - right-click again to launch!"
+  fireball-flying: "<yellow>Your fireball is still in flight."
+  drill-short: "<gray>Hold longer to charge the drill (at least 1s)."
+  cloudy: "<white>A Nimbus cloud engulfs you!"
+  hud-on: "<green>Ability HUD enabled."
+  hud-off: "<yellow>Ability HUD disabled."
+  tier-set: "<green>Set <white>{player}</white>'s chain to Tier <white>{tier}</white>."
+  tier-none: "<red>{player} has no bound chain."
+  prefix: "<dark_gray>[<gradient:#35C8FF:#5FAE3C>Chains</gradient>]</dark_gray> <gray>"
+  no-permission: "<red>You do not have permission to do that."
+  player-only: "<red>This command can only be used by a player."
+  player-not-found: "<red>Player '<white>{player}</white>' is not online."
+  unknown-chain: "<red>Unknown chain '<white>{chain}</white>'. Valid: lightning, fire, water, air, earth (or remover)."
+  usage: "<yellow>Usage: <white>{usage}"
+  not-owned: "<red>You do not own the {chain}<red>."
+  chain-disabled: "<red>The {chain}<red> is disabled on this server."
+  equipped: "<light_purple>Your soul is now bound to the {chain}<light_purple>."
+  already-equipped: "<yellow>Your soul is already bound to the {chain}<yellow>."
+  already-bound: "<red>Your soul is already bound to the {chain}<red>. Only a <white>Chain Remove</white><red> can free it."
+  bind-confirm: "<yellow>Binding is <red>permanent</red>! Click the {chain}<yellow> again within {seconds}s to bind your soul."
+  no-unequip: "<red>Your chain is soulbound and cannot be unequipped. Use a <white>Chain Remove</white><red>."
+  given: "<green>Gave the {chain}<green> to <white>{player}</white>."
+  received: "<green>You received the {chain}<green>! Use <white>/chains</white> or right-click it to bind."
+  removed: "<green>Removed all chains from <white>{player}</white>."
+  removed-self: "<yellow>Your chains were removed."
+  remover-given: "<green>Gave a <red>Chain Remove</red> to <white>{player}</white>."
+  remover-received: "<green>You received a <red>Chain Remove</red>."
+  remover-none: "<red>You have no bound chain, so nothing was used."
+  remover-invalid: "<red>That Chain Remove has already been used."
+  remover-missing: "<red>The Chain Remove item is no longer in your inventory."
+  remove-confirmed: "<light_purple>Your {chain}<light_purple> binding has been removed."
+  soul-none: "<gray>You have no bound chain. Use <white>/chains</white> to bind one."
+  soulbound-locked: "<light_purple>Your soulbound chain cannot be moved or dropped."
+  soulbound-no-space: "<red>Make room in your inventory - your soulbound chain needs a slot!"
+  reloaded: "<green>Configuration reloaded."
+  reload-warnings: "<yellow>Config reloaded with {count} warning(s) - check the console."
+  info-header: "<gradient:#35C8FF:#5FAE3C><bold>Elemental Chains</bold></gradient>"
+  cooldown: "<red>{ability} <gray>ready in <white>{seconds}s"
+  stunned: "<red>You are stunned!"
+  stun-title: "<red><bold>STUNNED"
+  stun-subtitle: "<gray>You cannot move or attack"
+  paralyze-title: "<yellow><bold>PARALYZED"
+  paralyze-subtitle: "<gray>You cannot move, jump or attack"
+  streak: "<aqua>Lightning Streak <white>{count}/{needed}"
+  no-target: "<red>No enemy nearby."
+  bleeding: "<dark_red>You are bleeding!"
+  fire-circle: "<gold>A healing fire circle ignites around you."
+  fire-circle-active: "<yellow>Your fire circle is still burning."
+  fire-core-destroyed: "<red>Your Fire Core was destroyed - the circle fades."
+  wind-burst: "<white>Wind Burst!"
+  tremor: "<gold>Tremor!"
